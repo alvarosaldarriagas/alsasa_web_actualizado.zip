@@ -35,6 +35,9 @@ export async function generateMetadata({ params }) {
     };
 }
 
+// La medida del encabezado de estas fichas está pendiente de validar.
+const propertiesWithUnverifiedBuiltArea = new Set(['A1120', 'A1141', 'A1157', 'A1158']);
+
 export default async function PropertyPage({ params }) {
     const { id } = await params;
     const normalizedId = normalizePropertyCode(id);
@@ -116,10 +119,12 @@ export default async function PropertyPage({ params }) {
                             <p style={{ fontFamily: 'var(--font-serif)', fontWeight: 600, lineHeight: 1.2, color: 'var(--text-light)', fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.5rem' }}>Precio Base</p>
                             <p className="property-price" style={{ color: 'var(--primary)', fontSize: '1.8rem', fontWeight: 'bold' }}>${property.price}</p>
                         </div>
-                        <div style={{ textAlign: 'center' }}>
-                            <p style={{ fontFamily: 'var(--font-serif)', fontWeight: 600, lineHeight: 1.2, color: 'var(--text-light)', fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.5rem' }}>Área Construida</p>
-                            <p style={{ color: 'var(--text)', fontSize: '1.8rem', fontWeight: 'bold' }}>{property.area} m²</p>
-                        </div>
+                        {!propertiesWithUnverifiedBuiltArea.has(normalizedId) && (
+                            <div style={{ textAlign: 'center' }}>
+                                <p style={{ fontFamily: 'var(--font-serif)', fontWeight: 600, lineHeight: 1.2, color: 'var(--text-light)', fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.5rem' }}>Área Construida</p>
+                                <p style={{ color: 'var(--text)', fontSize: '1.8rem', fontWeight: 'bold' }}>{property.area} m²</p>
+                            </div>
+                        )}
                         <div style={{ textAlign: 'center' }}>
                             <p style={{ fontFamily: 'var(--font-serif)', fontWeight: 600, lineHeight: 1.2, color: 'var(--text-light)', fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.5rem' }}>Habitaciones</p>
                             <p style={{ color: 'var(--text)', fontSize: '1.8rem', fontWeight: 'bold' }}>{property.beds}</p>
