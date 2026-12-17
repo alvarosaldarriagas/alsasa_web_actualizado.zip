@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 
-export default function PropertyCard({ id, title, location, price, beds, baths, area, image, action }) {
+export default function PropertyCard({ id, publicCode, title, location, price, beds, baths, area, image, action }) {
     return (
         <Link href={`/propiedad/${id}`} prefetch={false} style={{ textDecoration: 'none' }}>
             <div style={styles.card}>
@@ -14,6 +14,11 @@ export default function PropertyCard({ id, title, location, price, beds, baths, 
                 </div>
                 <div style={styles.content}>
                     <div style={styles.price}>${price}</div>
+                    {publicCode && (
+                        <div className="property-code" style={{ color: 'var(--primary)', fontWeight: 700, fontSize: '0.95rem' }}>
+                            {`Código: ${publicCode}`}
+                        </div>
+                    )}
                     <h3 style={styles.title}>{title}</h3>
                     <p style={styles.location}>{location}</p>
 

@@ -116,6 +116,11 @@ export default async function PropertyPage({ params }) {
                 <div>
                     <div className="responsive-grid two-cols-even property-stats-grid" style={{ gap: '1rem', marginBottom: '3rem', padding: '2rem', backgroundColor: 'var(--surface)', borderRadius: '12px', boxShadow: '0 10px 40px rgba(0,0,0,0.06)' }}>
                         <div className="property-price-stat" style={{ textAlign: 'center' }}>
+                            {property.publicCode && (
+                                <p className="property-code" style={{ color: 'var(--primary)', fontWeight: 700, marginBottom: '0.35rem' }}>
+                                    {`Código: ${property.publicCode}`}
+                                </p>
+                            )}
                             <p style={{ fontFamily: 'var(--font-serif)', fontWeight: 600, lineHeight: 1.2, color: 'var(--text-light)', fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.5rem' }}>Precio Base</p>
                             <p className="property-price" style={{ color: 'var(--primary)', fontSize: '1.8rem', fontWeight: 'bold' }}>${property.price}</p>
                         </div>

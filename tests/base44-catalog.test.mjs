@@ -46,3 +46,27 @@ test('catalog entry points have no WordPress network or bridge fallback', async 
   const entry = await readFile(new URL('../lib/wp-api.js', import.meta.url), 'utf8');
   assert.doesNotMatch(entry, /admin\.alsasa\.co|wordpress-bridge|fetch\(/);
 });
+
+test('catalog and detail keep the public code even without a free-text ID', async t => {
+  const record = { ...property, custom_id: 'a1175', description: 'Casa finca' };
+  response(t, { properties: [record], property: record });
+  const [card] = await api.getBase44Properties();
+  const detail = await api.getBase44PropertyById('A1175');
+  for (const entry of [card, detail]) {
+    assert.equal(entry.publicCode, 'A1175');
+    assert.equal(entry.content, 'Casa finca');
+  }
+});
+test('only remove standalone matching codes and keep the rest escaped', async t => {
+  response(t, { properties: ['ID:A1149', 'ID A 1149', 'D:A1149'].map(label => ({
+    ...property, description: label + '\r\n<texto>\nID: A9999\nVisita A1149'
+  })) });
+  for (const row of await api.getBase44Properties()) {
+    assert.equal(row.content, '&lt;texto&gt;<br />ID: A9999<br />Visita A1149');
+  }
+});
+test('never use an internal id as a public label', async t => {
+  const id = 'abcdef123456789012345678';
+  response(t, { properties: [null, id, 'A1149 extra'].map(custom_id => ({ ...property, id, custom_id })) });
+  for (const row of await api.getBase44Properties()) assert.equal(row.publicCode, '');
+});
