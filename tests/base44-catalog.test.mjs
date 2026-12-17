@@ -70,3 +70,21 @@ test('never use an internal id as a public label', async t => {
   response(t, { properties: [null, id, 'A1149 extra'].map(custom_id => ({ ...property, id, custom_id })) });
   for (const row of await api.getBase44Properties()) assert.equal(row.publicCode, '');
 });
+
+test('A1175: terreno y construcción se muestran separados y no se extrapolan', async t => {
+  const farm = { ...property, custom_id: 'A1175', square_feet: 2600,
+    description: 'Área del Terreno: 2.600 m²\nÁrea Construida: 600 m²' };
+  response(t, { property: farm, properties: [farm, { ...farm, custom_id: 'A1142' }] });
+  const [card, other] = await api.getBase44Properties();
+  const detail = await api.getBase44PropertyById('A1175');
+  assert.deepEqual(card.separateAreas, [
+    { label: 'Terreno', value: '2.600 m²' }, { label: 'Área Construida', value: '600 m²' }
+  ]);
+  assert.deepEqual(detail.separateAreas, card.separateAreas);
+  assert.equal(other.separateAreas, null);
+});
+test('A1175: si cambia la fuente no usar el terreno como área construida', async t => {
+  response(t, { property: { ...property, custom_id: 'A1175', square_feet: 2600,
+    description: 'Área del Terreno: 2.600 m²\nÁrea Construida: 750 m²' } });
+  assert.deepEqual((await api.getBase44PropertyById('A1175')).separateAreas, []);
+});

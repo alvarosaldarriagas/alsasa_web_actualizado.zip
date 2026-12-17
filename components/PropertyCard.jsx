@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 
-export default function PropertyCard({ id, publicCode, title, location, price, beds, baths, area, image, action }) {
+export default function PropertyCard({ id, publicCode, title, location, price, beds, baths, area, separateAreas, image, action }) {
     return (
         <Link href={`/propiedad/${id}`} prefetch={false} style={{ textDecoration: 'none' }}>
             <div style={styles.card}>
@@ -22,10 +22,17 @@ export default function PropertyCard({ id, publicCode, title, location, price, b
                     <h3 style={styles.title}>{title}</h3>
                     <p style={styles.location}>{location}</p>
 
+                    {separateAreas?.length > 0 && (
+                        <div style={{ ...styles.feature, flexWrap: 'wrap', justifyContent: 'space-between', marginBottom: '0.6rem' }}>
+                            {separateAreas.map(({ label, value }) => (
+                                <span key={label} className="property-area">{label}: {value}</span>
+                            ))}
+                        </div>
+                    )}
                     <div style={styles.features}>
                         <div style={styles.feature}><span>🛏️</span> {beds} Habs</div>
                         <div style={styles.feature}><span>🛁</span> {baths} Baños</div>
-                        <div style={styles.feature}><span>📐</span> {area} m²</div>
+                        {!separateAreas && <div style={styles.feature}><span>📐</span> {area} m²</div>}
                     </div>
 
                     <span style={{ ...styles.button, display: 'block', textAlign: 'center' }}>Ver Detalles</span>
