@@ -12,17 +12,20 @@ export async function generateMetadata({ params }) {
         robots: { index: false, follow: false },
     };
 
+    const surface = property.separateAreas
+        ? property.separateAreas.map(({ label, value }) => label + ": " + value).join(". ")
+        : `Área: ${property.area} m²`;
     const canonicalUrl = `https://alsasa.co/propiedad/${encodeURIComponent(property.id)}`;
 
     return {
         title: `${property.title} | Propiedades Alsasa`,
-        description: `Espectacular propiedad en ${property.location}. Precio: ${property.price}. Área: ${property.area} m², ${property.beds} habitaciones, ${property.baths} baños. Contacta a Alsasa Inmobiliaria.`,
+        description: `Espectacular propiedad en ${property.location}. Precio: ${property.price}. ${surface}, ${property.beds} habitaciones, ${property.baths} baños. Contacta a Alsasa Inmobiliaria.`,
         alternates: {
             canonical: canonicalUrl,
         },
         openGraph: {
             title: `${property.title} - ${property.action && property.action !== 'Consultar' ? property.action : 'En Venta'}`,
-            description: `Propiedad disponible en ${property.location}. Conoce más destalles de esta increíble opción de ${property.area} m² por $${property.price}.`,
+            description: `Propiedad disponible en ${property.location}. ${surface}. Precio: ${property.price}.`,
             url: canonicalUrl,
             images: property.image ? [{ url: property.image, width: 1200, height: 630, alt: property.title }] : [],
         },
@@ -52,6 +55,8 @@ export default async function PropertyPage({ params }) {
         : `https://alsasa.co/propiedad/${encodeURIComponent(id)}`;
 
     if (!property) notFound();
+    const areas = property.separateAreas ?? (propertiesWithUnverifiedBuiltArea.has(normalizedId)
+        ? [] : [{ label: 'Área Construida', value: `${property.area} m²` }]);
     return (
         <main style={{ backgroundColor: 'var(--background)', minHeight: '100vh' }}>
             <Navbar />
@@ -124,12 +129,12 @@ export default async function PropertyPage({ params }) {
                             <p style={{ fontFamily: 'var(--font-serif)', fontWeight: 600, lineHeight: 1.2, color: 'var(--text-light)', fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.5rem' }}>Precio Base</p>
                             <p className="property-price" style={{ color: 'var(--primary)', fontSize: '1.8rem', fontWeight: 'bold' }}>${property.price}</p>
                         </div>
-                        {!propertiesWithUnverifiedBuiltArea.has(normalizedId) && (
-                            <div style={{ textAlign: 'center' }}>
-                                <p style={{ fontFamily: 'var(--font-serif)', fontWeight: 600, lineHeight: 1.2, color: 'var(--text-light)', fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.5rem' }}>Área Construida</p>
-                                <p style={{ color: 'var(--text)', fontSize: '1.8rem', fontWeight: 'bold' }}>{property.area} m²</p>
+                        {areas.map(({ label, value }) => (
+                            <div key={label} style={{ textAlign: 'center' }}>
+                                <p style={{ fontFamily: 'var(--font-serif)', fontWeight: 600, lineHeight: 1.2, color: 'var(--text-light)', fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.5rem' }}>{label}</p>
+                                <p style={{ color: 'var(--text)', fontSize: '1.8rem', fontWeight: 'bold' }}>{value}</p>
                             </div>
-                        )}
+                        ))}
                         <div style={{ textAlign: 'center' }}>
                             <p style={{ fontFamily: 'var(--font-serif)', fontWeight: 600, lineHeight: 1.2, color: 'var(--text-light)', fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.5rem' }}>Habitaciones</p>
                             <p style={{ color: 'var(--text)', fontSize: '1.8rem', fontWeight: 'bold' }}>{property.beds}</p>
