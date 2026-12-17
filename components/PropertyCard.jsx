@@ -32,7 +32,9 @@ export default function PropertyCard({ id, publicCode, title, location, price, b
                     <div style={styles.features}>
                         <div style={styles.feature}><span>🛏️</span> {beds} Habs</div>
                         <div style={styles.feature}><span>🛁</span> {baths} Baños</div>
-                        {!separateAreas && <div style={styles.feature}><span>📐</span> {area} m²</div>}
+                        {!separateAreas && Number.isFinite(Number(area)) && Number(area) > 0 && (
+                            <div style={styles.feature}><span>📐</span> Área informada: {Number(area).toLocaleString('es-CO', { maximumFractionDigits: 6 })} m²</div>
+                        )}
                     </div>
 
                     <span style={{ ...styles.button, display: 'block', textAlign: 'center' }}>Ver Detalles</span>
