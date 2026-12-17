@@ -105,3 +105,25 @@ test('A1142: separar lote y construcción aunque la descripción repita ambas me
   assert.doesNotMatch(detail.content, /192, m²/);
   for (const row of [wrongField, conflict, incomplete]) assert.deepEqual(row.separateAreas, []);
 });
+
+test('typed lot and built areas reach both catalog and detail without using legacy value', async t => {
+  const typed = { ...property, square_feet: 3000, lot_area_m2: 2600, built_area_m2: 600.25 };
+  response(t, { properties: [typed], property: typed });
+  const [card] = await api.getBase44Properties();
+  const detail = await api.getBase44PropertyById('A1149');
+  assert.deepEqual(card.separateAreas, [
+    { label: 'Área del lote', value: '2.600 m²' },
+    { label: 'Área construida', value: '600,25 m²' },
+  ]);
+  assert.deepEqual(detail.separateAreas, card.separateAreas);
+});
+test('one typed area never borrows the other from legacy or a prior guarded override', async t => {
+  const lot = { ...property, custom_id: 'A1175', square_feet: 2600, lot_area_m2: 2600,
+    built_area_m2: null, description: 'Terreno: 2.600 m²\\nÁrea Construida: 600 m²' };
+  const apartment = { ...property, lot_area_m2: 0, built_area_m2: 47.71 };
+  response(t, { properties: [lot, apartment, { ...property, lot_area_m2: '900', built_area_m2: -1 }] });
+  const [land, built, unknown] = await api.getBase44Properties();
+  assert.deepEqual(land.separateAreas, [{label:'Área del lote', value:'2.600 m²'}]);
+  assert.deepEqual(built.separateAreas, [{label:'Área construida', value:'47,71 m²'}]);
+  assert.equal(unknown.separateAreas, null);
+});

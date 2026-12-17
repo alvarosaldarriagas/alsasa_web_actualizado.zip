@@ -12,20 +12,19 @@ export async function generateMetadata({ params }) {
         robots: { index: false, follow: false },
     };
 
-    const surface = property.separateAreas
-        ? property.separateAreas.map(({ label, value }) => label + ": " + value).join(". ")
-        : `Área: ${property.area} m²`;
+    const surfaces = displayAreas(property, normalizePropertyCode(id));
+    const surface = surfaces.map(({ label, value }) => `${label}: ${value}`).join(". ");
     const canonicalUrl = `https://alsasa.co/propiedad/${encodeURIComponent(property.id)}`;
 
     return {
         title: `${property.title} | Propiedades Alsasa`,
-        description: `Espectacular propiedad en ${property.location}. Precio: ${property.price}. ${surface}, ${property.beds} habitaciones, ${property.baths} baños. Contacta a Alsasa Inmobiliaria.`,
+        description: `Espectacular propiedad en ${property.location}. Precio: ${property.price}. ${surface ? surface + ". " : ""}${property.beds} habitaciones, ${property.baths} baños. Contacta a Alsasa Inmobiliaria.`,
         alternates: {
             canonical: canonicalUrl,
         },
         openGraph: {
             title: `${property.title} - ${property.action && property.action !== 'Consultar' ? property.action : 'En Venta'}`,
-            description: `Propiedad disponible en ${property.location}. ${surface}. Precio: ${property.price}.`,
+            description: `Propiedad disponible en ${property.location}. ${surface ? surface + ". " : ""}Precio: ${property.price}.`,
             url: canonicalUrl,
             images: property.image ? [{ url: property.image, width: 1200, height: 630, alt: property.title }] : [],
         },
@@ -41,6 +40,14 @@ export async function generateMetadata({ params }) {
 // La medida del encabezado de estas fichas está pendiente de validar.
 const propertiesWithUnverifiedBuiltArea = new Set(['A1120', 'A1141', 'A1157', 'A1158']);
 
+function displayAreas(property, code) {
+    if (property.separateAreas != null) return property.separateAreas;
+    if (propertiesWithUnverifiedBuiltArea.has(code)) return [];
+    const area = Number(property.area);
+    if (!Number.isFinite(area) || area <= 0) return [];
+    return [{ label: 'Área informada', value: `${area.toLocaleString('es-CO', { maximumFractionDigits: 6 })} m²` }];
+}
+
 export default async function PropertyPage({ params }) {
     const { id } = await params;
     const normalizedId = normalizePropertyCode(id);
@@ -55,8 +62,7 @@ export default async function PropertyPage({ params }) {
         : `https://alsasa.co/propiedad/${encodeURIComponent(id)}`;
 
     if (!property) notFound();
-    const areas = property.separateAreas ?? (propertiesWithUnverifiedBuiltArea.has(normalizedId)
-        ? [] : [{ label: 'Área Construida', value: `${property.area} m²` }]);
+    const areas = displayAreas(property, normalizedId);
     return (
         <main style={{ backgroundColor: 'var(--background)', minHeight: '100vh' }}>
             <Navbar />
