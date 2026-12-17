@@ -74,7 +74,7 @@ test('never use an internal id as a public label', async t => {
 test('A1175: terreno y construcción se muestran separados y no se extrapolan', async t => {
   const farm = { ...property, custom_id: 'A1175', square_feet: 2600,
     description: 'Área del Terreno: 2.600 m²\nÁrea Construida: 600 m²' };
-  response(t, { property: farm, properties: [farm, { ...farm, custom_id: 'A1142' }] });
+  response(t, { property: farm, properties: [farm, { ...farm, custom_id: 'A1198' }] });
   const [card, other] = await api.getBase44Properties();
   const detail = await api.getBase44PropertyById('A1175');
   assert.deepEqual(card.separateAreas, [
@@ -87,4 +87,21 @@ test('A1175: si cambia la fuente no usar el terreno como área construida', asyn
   response(t, { property: { ...property, custom_id: 'A1175', square_feet: 2600,
     description: 'Área del Terreno: 2.600 m²\nÁrea Construida: 750 m²' } });
   assert.deepEqual((await api.getBase44PropertyById('A1175')).separateAreas, []);
+});
+
+test('A1142: separar lote y construcción aunque la descripción repita ambas medidas', async t => {
+  const house = { ...property, custom_id: 'A1142', square_feet: 200,
+    description: '🏗️ Área Construida\n192, m²\n🌿 Lote: 200 m²\nArea del lote: 200 M2\nÁrea Construida: 192  M2' };
+  response(t, { property: house, properties: [house,
+    { ...house, square_feet: 192 },
+    { ...house, description: house.description.replace('192  M2', '200 M2') },
+    { ...house, description: 'Lote: 200 m²' }] });
+  const [card, wrongField, conflict, incomplete] = await api.getBase44Properties();
+  const detail = await api.getBase44PropertyById('A1142');
+  assert.deepEqual(card.separateAreas, [
+    { label: 'Lote', value: '200 m²' }, { label: 'Área Construida', value: '192 m²' }
+  ]);
+  assert.deepEqual(detail.separateAreas, card.separateAreas);
+  assert.doesNotMatch(detail.content, /192, m²/);
+  for (const row of [wrongField, conflict, incomplete]) assert.deepEqual(row.separateAreas, []);
 });
